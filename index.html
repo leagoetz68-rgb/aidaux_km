@@ -180,6 +180,12 @@
     background: #FAFBFF; border: 1.5px dashed var(--line); border-radius: 12px;
     padding: 12px; margin-top: 10px;
   }
+  .regle-2-trajets{
+    background: var(--coral-wash); border-left: 4px solid var(--coral);
+    border-radius: 8px; padding: 10px 14px; margin-bottom: 14px;
+    font-size: 13px; line-height: 1.45; color: var(--navy);
+  }
+  .regle-2-trajets strong{ color: var(--coral); }
   .leg-block-title{
     font-family: var(--font-display); font-weight:600; font-size:12px;
     color: var(--navy); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:10px;
@@ -556,6 +562,12 @@
 
     <div class="card">
       <div class="section-label"><span class="dot"></span>Ajouter un trajet</div>
+      <div class="regle-2-trajets">
+        <strong>2 trajets maximum par jour.</strong> Seuls comptent :
+        <br>① le <strong>1er trajet</strong> : de votre domicile jusqu'au 1er bénéficiaire de la journée ;
+        <br>② le <strong>dernier trajet</strong> : du dernier bénéficiaire de la journée jusqu'à votre domicile.
+        <br>Les trajets entre deux bénéficiaires ne sont pas à saisir ici.
+      </div>
       <div class="field-row">
         <div class="field" style="max-width:170px;">
           <label for="f-date">Date</label>
@@ -564,7 +576,7 @@
       </div>
 
       <div class="leg-block">
-        <div class="leg-block-title">Aller</div>
+        <div class="leg-block-title">1er trajet : domicile → 1er bénéficiaire</div>
         <div class="field-row" style="align-items:flex-end;">
           <div class="field">
             <label for="f-depart">Adresse de départ</label>
@@ -588,12 +600,12 @@
 
       <label class="checkbox-row">
         <input type="checkbox" id="f-has-retour" checked>
-        Ajouter aussi un trajet retour
+        Ajouter aussi le dernier trajet (dernier bénéficiaire → domicile)
       </label>
 
       <div class="leg-block" id="retour-block">
         <div class="leg-block-title">
-          Retour
+          Dernier trajet : dernier bénéficiaire → domicile
           <button class="tab-btn" id="btn-copy-retour" type="button" style="margin-left:8px;">↺ Reprendre l'aller inversé</button>
         </div>
         <div class="field-row" style="align-items:flex-end;">
@@ -1319,7 +1331,12 @@ window.KmBenef = (function(){
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ salarie, mois, date, depart, arrivee, km, retour: false })
     });
-    if(!res.ok) throw new Error('Erreur serveur');
+    if(!res.ok){
+      const data = await res.json().catch(() => ({}));
+      const err = new Error(data.error || 'Erreur serveur');
+      err.limite = res.status === 409;
+      throw err;
+    }
   }
 
   async function addTrip(){
@@ -1342,6 +1359,24 @@ window.KmBenef = (function(){
       if(isNaN(rKm) || rKm <= 0){ showToast('Merci de renseigner un nombre de km valide pour le retour'); return; }
     }
 
+    // Règle : 2 trajets maximum par jour (1er et dernier trajet de la journée)
+    const dejaCeJour = entries.filter(e => e.date === date).length;
+    const aAjouter = hasRetour ? 2 : 1;
+    if(dejaCeJour + aAjouter > 2){
+      const jour = new Date(date + 'T00:00:00').toLocaleDateString('fr-FR');
+      alert(
+        (dejaCeJour >= 2
+          ? `Vous avez déjà saisi 2 trajets le ${jour} : impossible d'en ajouter un autre.`
+          : `Vous avez déjà saisi 1 trajet le ${jour} : vous ne pouvez plus en ajouter qu'un seul (décochez le dernier trajet ou enregistrez-le seul).`)
+        + "\n\nSeuls 2 trajets par jour sont pris en compte :\n"
+        + "  ① domicile → 1er bénéficiaire de la journée\n"
+        + "  ② dernier bénéficiaire de la journée → domicile\n\n"
+        + "Les trajets entre deux bénéficiaires ne sont pas à saisir. "
+        + "En cas d'erreur, supprimez d'abord le trajet concerné dans le tableau."
+      );
+      return;
+    }
+
     els.btnAdd.disabled = true;
     try{
       const mois = currentMois();
@@ -1359,7 +1394,8 @@ window.KmBenef = (function(){
       els.allerCalcStatus.textContent = ''; els.retourCalcStatus.textContent = '';
       els.fKm.focus();
     }catch(e){
-      showToast("Échec de l'enregistrement, réessayez");
+      if(e.limite){ await loadEntries(); alert(e.message); }
+      else showToast("Échec de l'enregistrement, réessayez");
     }
     els.btnAdd.disabled = false;
   }
