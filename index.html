@@ -970,7 +970,7 @@ window.KmBenef = (function(){
       doc.rect(M, y + 3, 80, 26);
     }
 
-    doc.save(`EVP.FORFAIT`);
+    doc.save(`EVP_FORFAIT.pdf`);
   }
 
   // ---------- Fiche mensuelle d'un salarié (récapitulatif direction) ----------
@@ -1101,9 +1101,10 @@ window.KmBenef = (function(){
       doc.text(`Page ${i}/${n}`, W - M, H - 6, { align: 'right' });
       doc.setTextColor(0);
     }
-    // Nom du fichier au format paie : « 10_EVPFORFAIT.EVP » (mois_EVPFORFAIT.EVP)
+    // Nom du fichier : « 10_EVPFORFAIT.pdf » (mois_EVPFORFAIT.pdf).
+    // L'extension .pdf est indispensable : sans elle, Windows ouvre le fichier avec Word.
     const mm = String(info.mois || '').split('-')[1] || '';
-    doc.save(`${mm}_EVPFORFAIT.EVP`);
+    doc.save(`${mm}_EVPFORFAIT.pdf`);
   }
 
   // Regroupe les trajets par (salarié, bénéficiaire) et y rattache la signature
