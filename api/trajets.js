@@ -43,6 +43,19 @@ module.exports = async (req, res) => {
       rowsToInsert.push({ id: makeId(), depart: arrivee, arrivee: depart, km: kmNum });
     }
     try {
+      // Règle : 2 trajets maximum par jour (domicile → 1er bénéficiaire, dernier bénéficiaire → domicile)
+      const { rows: dejaRows } = await pool.query(
+        'SELECT COUNT(*)::int AS n FROM frais_km_trajets WHERE salarie = $1 AND date = $2',
+        [salarie, date]
+      );
+      const deja = dejaRows[0].n;
+      if (deja + rowsToInsert.length > 2) {
+        res.status(409).json({
+          error: `Déjà ${deja} trajet(s) enregistré(s) ce jour-là : 2 trajets maximum par jour. ` +
+            'Seuls comptent le trajet domicile → 1er bénéficiaire et le trajet dernier bénéficiaire → domicile.'
+        });
+        return;
+      }
       for (const r of rowsToInsert) {
         await pool.query(
           `INSERT INTO frais_km_trajets (id, salarie, mois, date, depart, arrivee, km)
