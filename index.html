@@ -662,6 +662,74 @@
     #table-wrap table.trip-table{ display:table !important; }
     .trip-cards{ display:none !important; }
   }
+
+  /* ================================================================
+     Plus de couleur (déc. 2026), même logique que Pré-paie :
+     en-têtes bleu marine, lignes alternées bleutées, montants en couleur.
+     ================================================================ */
+  /* Titres de section : petit repère orange */
+  .section-label{ display:flex; align-items:center; gap:10px; }
+  .section-label::before{ content:""; width:4px; height:18px; border-radius:2px; background:var(--coral-bright); flex:none; }
+  .page-head h1{ color:var(--navy); }
+
+  /* Onglets et menu : choix actif en bleu marine plein */
+  .view-tab.active, .mode-btn.active{ background:var(--navy); color:#fff; box-shadow:none; }
+  @media (min-width:900px){
+    .side-link.active{ background:var(--navy); color:#fff; box-shadow:none; }
+    .side-link.active:hover{ background:#14205A; color:#fff; }
+  }
+
+  /* En-têtes de tableaux */
+  table.trip-table thead th,
+  #view-direction table.dir-table thead th,
+  #view-direction table.detail-table thead th{ background:var(--navy); color:#fff; font-weight:700; }
+
+  /* Tableau direction : lignes alternées, survol turquoise */
+  #view-direction table.dir-table tbody td{ border-bottom:1px solid #D9DFEA; }
+  #view-direction table.dir-table tr.salarie-row:nth-child(even of .salarie-row) td{ background:#EEF2F9; }
+  #view-direction table.dir-table tr.salarie-row:hover td{ background:#DFF3F2; }
+  #view-direction table.dir-table tr.salarie-row.open td{ background:#E4E9F7; box-shadow:inset 0 -2px 0 var(--navy); }
+  #view-direction .sal-name{ color:var(--navy); }
+  #view-direction td.num.zero{ color:#A9B0C2; font-weight:500; }
+  #view-direction td.km:not(.zero){ color:var(--ink); }
+  #view-direction td.forfait:not(.zero){ color:#0B8F89; font-weight:700; }
+  #view-direction td.forfait small{ color:var(--coral) !important; font-weight:600; }
+  #view-direction tr.salarie-row td:nth-child(7) strong{
+    display:inline-block; background:var(--navy); color:#fff; border-radius:6px; padding:3px 10px; font-size:13.5px;
+  }
+  #view-direction .detail-wrap{ background:#F6F8FC; border-left:3px solid var(--navy); }
+  #view-direction table.detail-table td.cell-total{ background:var(--navy-wash); color:var(--navy); }
+  #view-direction table.detail-table td.cell-forfait{ background:var(--teal-wash); color:#0B8F89; }
+
+  /* Feuilles bénéficiaires : signée en vert d'eau, à signer en orange clair (plus doux) */
+  #view-direction table.dir-table tr.benef-row-ok td{ background:#EAF8F7; }
+  #view-direction table.dir-table tr.benef-row-todo td{ background:#FFF3EE; }
+
+  /* Tableau des trajets du salarié */
+  .trip-table td.cell-date{ background:var(--navy-wash); color:var(--navy); }
+  .trip-table td.cell-total{ background:#F6F8FC; color:var(--navy); font-weight:700; }
+  .trip-table td.cell-forfait{ background:var(--teal-wash); color:#0B8F89; font-weight:700; }
+  tr.total-row td, tr.total-row td.cell-km, tr.total-row td.cell-forfait{ background:var(--navy); color:#fff; }
+  tr.total-row .direction-tag{ color:rgba(255,255,255,.7); }
+
+  /* Cartes par jour (téléphone) et feuilles */
+  .day-head{ background:var(--navy); color:#fff; }
+  .day-total{ color:#fff; }
+  .day-forfait{ background:#fff; color:#0B8F89; }
+  .day-card{ border-color:#D9DFEA; }
+  .day-leg:nth-child(odd){ background:#F6F8FC; }
+  .sheet{ border-left:4px solid var(--coral-bright); }
+  .sheet.signed{ border-left-color:var(--teal); }
+
+  /* Barre des totaux en bas */
+  .total-bar{ background:var(--navy); box-shadow:none; }
+  .total-bar .label{ color:rgba(255,255,255,.7); }
+  .total-bar .value{ color:#fff; }
+  .total-bar .value.coral{ color:#5FE0DA; }
+  @media print{
+    table.trip-table thead th{ background:#eee !important; color:#000 !important; }
+    tr.total-row td{ background:#eee !important; color:#000 !important; }
+  }
 </style>
 </head>
 <body class="has-side">
