@@ -534,6 +534,18 @@
   input:focus, select:focus{ border-color:var(--navy); box-shadow:0 0 0 3px rgba(27,42,107,.12); }
   input.addr-ok{ border-color:var(--teal) !important; }
 
+  /* iPhone : Safari dessine les cases date/mois plus hautes et plus larges que
+     les autres, et centre le texte. On les aligne sur les cases texte. */
+  input[type="date"], input[type="month"]{
+    -webkit-appearance:none; appearance:none;
+    box-sizing:border-box; min-width:0; max-width:100%; display:block;
+    height:42px; line-height:20px; text-align:left; color:var(--ink);
+  }
+  input[type="date"]::-webkit-date-and-time-value,
+  input[type="month"]::-webkit-date-and-time-value{ text-align:left; margin:0; }
+  input[type="date"]::-webkit-datetime-edit,
+  input[type="month"]::-webkit-datetime-edit{ padding:0; }
+
   /* Règle des 2 trajets */
   .regle-2-trajets{
     display:flex; gap:10px; align-items:flex-start;
